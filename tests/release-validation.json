@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "checks": [
+    "preset save/load/export/import",
+    "DOCX batch: all placeholders replaced",
+    "existing results preserved",
+    "Microsoft Word: DOCX + searchable PDF",
+    "Microsoft Word: raster PDF without selectable text",
+    "Tkinter GUI initialized with settings"
+  ],
+  "frozen": true
+}
