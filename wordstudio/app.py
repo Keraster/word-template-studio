@@ -169,7 +169,26 @@ class App(tk.Tk):
             ttk.Button(row, text="Открыть", command=extra).pack(side="left", padx=(8, 0))
 
     def _documents_tab(self):
-        tab = self.tabs["Документы"]
+        holder = self.tabs["Документы"]
+        self.document_canvas = tk.Canvas(holder, bg="#f3f5f8", highlightthickness=0)
+        scrollbar = ttk.Scrollbar(holder, command=self.document_canvas.yview)
+        scrollbar.pack(side="right", fill="y")
+        self.document_canvas.configure(yscrollcommand=scrollbar.set)
+        self.document_canvas.pack(side="left", fill="both", expand=True)
+        tab = ttk.Frame(self.document_canvas)
+        self.document_panel = tab
+        window = self.document_canvas.create_window(0, 0, window=tab, anchor="nw")
+        tab.bind("<Configure>", lambda event: self.document_canvas.configure(scrollregion=self.document_canvas.bbox("all")))
+        self.document_canvas.bind("<Configure>", lambda event: self.document_canvas.itemconfigure(window, width=event.width))
+        def wheel(event):
+            widget = event.widget
+            while widget is not None:
+                if widget is holder:
+                    if tab.winfo_height() > self.document_canvas.winfo_height():
+                        self.document_canvas.yview_scroll(-int(event.delta / 120), "units")
+                    return
+                widget = getattr(widget, "master", None)
+        self.bind("<MouseWheel>", wheel, add="+")
         source = ttk.Labelframe(tab, text="1. Источники", padding=12, style="Section.TLabelframe")
         source.pack(fill="x", pady=(0, 12))
         self._path_row(source, "Шаблон Word", "template", self.browse_template, lambda: self.open_path(self.vars["template"].get()))

@@ -46,12 +46,16 @@ class AppWorkflowTests(unittest.TestCase):
                 self.assertFalse(app.generate_button.instate(['disabled']))
                 self.assertTrue(app.cancel_button.instate(['disabled']))
                 for size in ('1040x800', '940x700'):
+                    app.deiconify()
                     app.geometry(size)
                     app.notebook.select(app.tabs['Документы'])
-                    app.update_idletasks()
-                    # Test requested layout fits the supported window size.
-                    frame = app.tabs['Документы']
-                    self.assertLessEqual(frame.winfo_reqheight(), frame.winfo_height(), size)
+                    app.update()
+                    # Small windows retain access to the entire form by scrolling.
+                    self.assertGreater(app.document_canvas.winfo_height(), 200)
+                    self.assertLessEqual(app.document_panel.winfo_reqwidth(), app.document_canvas.winfo_width())
+                    app.document_canvas.yview_moveto(1)
+                    app.update()
+                    self.assertAlmostEqual(app.document_canvas.yview()[1], 1.0, places=2)
             finally:
                 self.close_app(app)
             restarted = App(Path(tmp))
