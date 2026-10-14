@@ -370,6 +370,9 @@ class WordPDF:
 def generate(plan: Plan, progress: Callable = lambda *args: None,
              cancel: threading.Event | None = None) -> Result:
     result = Result()
+    if cancel and cancel.is_set():
+        result.cancelled = True
+        return result
     extensions = [ext for ext in ("docx", "pdf") if ext.upper() in plan.settings.format]
     want_pdf = "pdf" in extensions
     try:
